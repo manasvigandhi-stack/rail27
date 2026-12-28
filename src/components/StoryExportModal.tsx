@@ -7,7 +7,7 @@ interface StoryExportModalProps {
   open: boolean;
   onClose: () => void;
   handle: string;
-  lockCount: number;
+  lockCount?: number;
 }
 
 function drawRoundedRect(
@@ -61,7 +61,6 @@ export function StoryExportModal({
   open,
   onClose,
   handle,
-  lockCount,
 }: StoryExportModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const blobUrlRef = useRef<string | null>(null);
@@ -116,37 +115,22 @@ export function StoryExportModal({
       ctx.fillStyle = "rgba(8, 7, 10, 0.58)";
       ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
       ctx.lineWidth = 2.5;
-      drawRoundedRect(ctx, 110, 620, W - 220, 490, 48);
+      drawRoundedRect(ctx, 110, 660, W - 220, 380, 48);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
       ctx.fillStyle = "#f7e3a8";
       ctx.font = "600 28px Inter, system-ui, sans-serif";
-      ctx.fillText("UNLOCKS DEC 31 · 12:00 AM IST", W / 2, 725);
+      ctx.fillText("UNLOCKS DEC 31 · 12:00 AM IST", W / 2, 760);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 78px Inter, system-ui, sans-serif";
-      ctx.fillText(`@${handle}`, W / 2, 835);
+      ctx.fillText(`@${handle}`, W / 2, 870);
 
       ctx.fillStyle = "rgba(235, 232, 226, 0.9)";
       ctx.font = "400 36px Inter, system-ui, sans-serif";
-      ctx.fillText("Lock a wish or 2026 memory", W / 2, 926);
-
-      // Lock count pill inside card
-      ctx.fillStyle = "rgba(232, 198, 124, 0.16)";
-      ctx.strokeStyle = "rgba(247, 227, 168, 0.35)";
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, W / 2 - 205, 1005, 410, 62, 31);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fae6b4";
-      ctx.font = "600 26px Inter, system-ui, sans-serif";
-      const countLabel =
-        lockCount === 1
-          ? "1 lock sealed on this rail"
-          : `${lockCount} locks sealed on this rail`;
-      ctx.fillText(countLabel, W / 2, 1045);
+      ctx.fillText("Lock a wish or 2026 memory", W / 2, 960);
 
       // Instagram Link sticker safe zone box
       ctx.save();
@@ -196,7 +180,7 @@ export function StoryExportModal({
       }
       setBlobUrl(null);
     };
-  }, [open, handle, lockCount]);
+  }, [open, handle]);
 
   if (!open) return null;
 
