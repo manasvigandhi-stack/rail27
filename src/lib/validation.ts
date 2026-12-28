@@ -62,9 +62,16 @@ export const updateSettingsSchema = z
     "Provide at least one setting to update."
   );
 
-export const updateNoteSchema = z.object({
-  is_published: z.boolean(),
-});
+export const updateNoteSchema = z
+  .object({
+    is_published: z.boolean().optional(),
+    // One-way latch: owners may hide a sender name, never unhide it.
+    hide_author: z.literal(true).optional(),
+  })
+  .refine(
+    (data) => data.is_published !== undefined || data.hide_author === true,
+    "Provide at least one valid field to update."
+  );
 
 export const adminLoginSchema = z.object({
   secret: z.string().min(1, "Password is required.").max(256),

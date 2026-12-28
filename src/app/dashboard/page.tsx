@@ -152,6 +152,41 @@ export default function DashboardPage() {
     }
   };
 
+  const handleHideAuthor = async (note: DisplayNote) => {
+    if (!data || busy || note.hide_author) return;
+    const ok = window.confirm(
+      `Hide "${note.sender_name}" from public visitors? This cannot be undone.`
+    );
+    if (!ok) return;
+
+    setActionError(null);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/notes/${note.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hide_author: true }),
+      });
+      if (res.ok) {
+        const updated = data.notes.map((n) =>
+          n.id === note.id ? { ...n, hide_author: true } : n
+        );
+        setData({ ...data, notes: updated });
+        setSelectedNote({ ...note, hide_author: true });
+      } else {
+        const json = await res.json().catch(() => ({}));
+        setActionError(
+          (json as { error?: string }).error ||
+            "Could not hide sender name."
+        );
+      }
+    } catch {
+      setActionError("Network error while hiding sender name.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleDeleteNote = async (note: DisplayNote) => {
     if (!data || busy) return;
     const ok = window.confirm(`Delete lock from "${note.sender_name}"?`);
@@ -396,6 +431,7 @@ export default function DashboardPage() {
         busy={busy}
         onClose={() => setSelectedNote(null)}
         onTogglePublish={handleTogglePublish}
+        onHideAuthor={handleHideAuthor}
         onDelete={handleDeleteNote}
       />
 

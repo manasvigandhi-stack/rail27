@@ -33,13 +33,21 @@ export async function PATCH(
       );
     }
 
+    const updates: { is_published?: boolean; hide_author?: true } = {};
+    if (parsed.data.is_published !== undefined) {
+      updates.is_published = parsed.data.is_published;
+    }
+    if (parsed.data.hide_author === true) {
+      updates.hide_author = true;
+    }
+
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
       .from("notes")
-      .update({ is_published: parsed.data.is_published })
+      .update(updates)
       .eq("id", id)
       .eq("wall_owner_id", session.sub)
-      .select("id, is_published")
+      .select("id, is_published, hide_author")
       .maybeSingle();
 
     if (error) {

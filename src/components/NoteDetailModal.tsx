@@ -11,6 +11,7 @@ interface NoteDetailModalProps {
   isOwner?: boolean;
   onClose: () => void;
   onTogglePublish?: (note: DisplayNote) => Promise<void>;
+  onHideAuthor?: (note: DisplayNote) => Promise<void>;
   onDelete?: (note: DisplayNote) => Promise<void>;
   busy?: boolean;
 }
@@ -21,6 +22,7 @@ export function NoteDetailModal({
   isOwner = false,
   onClose,
   onTogglePublish,
+  onHideAuthor,
   onDelete,
   busy = false,
 }: NoteDetailModalProps) {
@@ -109,6 +111,18 @@ export function NoteDetailModal({
                     Publish on public rail
                   </>
                 )}
+              </button>
+            )}
+
+            {!note.hide_author && onHideAuthor && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onHideAuthor(note)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/14 bg-white/[0.05] px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:border-[#e8c67c]/35 hover:bg-white/[0.09] hover:text-[#fae6b4] disabled:opacity-50"
+              >
+                <EyeOff className="h-3.5 w-3.5" />
+                Hide sender name from public
               </button>
             )}
 
