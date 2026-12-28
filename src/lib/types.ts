@@ -3,6 +3,7 @@ export type PromptType = "memory" | "wish" | "note";
 export interface NoteBase {
   id: string;
   sender_name: string;
+  hide_author?: boolean;
   prompt_type: PromptType;
   sticker: string | null;
   position_x: number;

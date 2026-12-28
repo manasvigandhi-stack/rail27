@@ -27,6 +27,10 @@ export function NoteDetailModal({
   if (!note) return null;
 
   const canReadBody = typeof note.body === "string" && note.body.length > 0;
+  const displaySender =
+    !isOwner && (note.hide_author || !note.sender_name?.trim())
+      ? "Anonymous"
+      : note.sender_name || "Anonymous";
 
   return (
     <div
@@ -46,7 +50,7 @@ export function NoteDetailModal({
 
         <div className="flex flex-col items-center text-center">
           <Padlock
-            senderName={note.sender_name}
+            senderName={displaySender}
             promptType={note.prompt_type}
             sticker={note.sticker}
             isPublished={note.is_published}
@@ -58,8 +62,14 @@ export function NoteDetailModal({
             {PROMPT_META[note.prompt_type].label}
           </div>
           <h3 className="mt-1 text-lg font-semibold text-white">
-            From {note.sender_name}
+            From {displaySender}
           </h3>
+          {isOwner && note.hide_author && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+              <EyeOff className="h-3 w-3 text-[#e8c67c]/85" />
+              Hidden from public
+            </span>
+          )}
         </div>
 
         <div className="mt-4 rounded-2xl border border-white/10 bg-[#040812]/80 p-4 text-center">

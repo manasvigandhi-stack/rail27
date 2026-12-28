@@ -47,6 +47,7 @@ export const createNoteSchema = z.object({
       if (!val) return null;
       return allowedStickers.has(val) ? val : null;
     }),
+  hide_author: z.boolean().optional().default(false),
   // Honeypot field: must remain empty
   website: z.string().max(200).optional(),
 });

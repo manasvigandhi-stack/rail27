@@ -71,21 +71,25 @@ export default async function PublicWallPage({
       owner = data;
       const canExposeBody = data.is_public && unlocked;
       const columns = canExposeBody
-        ? "id, sender_name, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
-        : "id, sender_name, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
+        ? "id, sender_name, hide_author, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
+        : "id, sender_name, hide_author, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
 
       const { data: rawNotes } = await supabase
         .from("notes")
         .select(columns)
         .eq("wall_owner_id", data.id)
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(500);
 
       notes = (rawNotes ?? []).map((n) => {
         const record = n as unknown as Record<string, unknown>;
         const isPub = Boolean(record.is_published);
+        const hideAuthor = Boolean(record.hide_author);
+        // Server-side sender privacy: never pass real sender_name to public visitors when hidden
         const base: DisplayNote = {
           id: String(record.id),
-          sender_name: String(record.sender_name),
+          sender_name: hideAuthor ? "Anonymous" : String(record.sender_name),
+          hide_author: hideAuthor,
           prompt_type: record.prompt_type as "memory" | "wish" | "note",
           sticker: (record.sticker as string | null) ?? null,
           position_x: Number(record.position_x),

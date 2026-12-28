@@ -30,9 +30,10 @@ export async function GET() {
 
     // SERVER-SIDE MIDNIGHT LOCK:
     // Never select or return `body` before UNLOCK_AT has passed in server UTC time.
+    // Owner always sees real `sender_name` plus `hide_author` privacy status.
     const columns = unlocked
-      ? "id, sender_name, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
-      : "id, sender_name, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
+      ? "id, sender_name, hide_author, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
+      : "id, sender_name, hide_author, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
 
     const { data: notes, error: notesError } = await supabase
       .from("notes")

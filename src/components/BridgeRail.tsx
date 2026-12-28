@@ -100,7 +100,7 @@ export function BridgeRail({
                     aria-hidden="true"
                   />
                   <Padlock
-                    senderName={note.sender_name}
+                    senderName={note.sender_name || "Anonymous"}
                     promptType={note.prompt_type}
                     sticker={note.sticker}
                     rotation={note.rotation}

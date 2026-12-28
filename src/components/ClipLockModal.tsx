@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Lock, Sparkles, X } from "lucide-react";
+import { CheckCircle2, EyeOff, Lock, Sparkles, X } from "lucide-react";
 import {
   PROMPT_META,
   STICKERS,
@@ -27,6 +27,7 @@ export function ClipLockModal({
   onSubmitted,
 }: ClipLockModalProps) {
   const [senderName, setSenderName] = useState("");
+  const [hideAuthor, setHideAuthor] = useState(false);
   const [promptType, setPromptType] = useState<PromptType>("memory");
   const [body, setBody] = useState("");
   const [sticker, setSticker] = useState<string | null>("✨");
@@ -41,6 +42,7 @@ export function ClipLockModal({
     setSubmitted(false);
     setError(null);
     setSenderName("");
+    setHideAuthor(false);
     setBody("");
     setPromptType("memory");
     setSticker("✨");
@@ -72,6 +74,7 @@ export function ClipLockModal({
         body: JSON.stringify({
           handle,
           sender_name: trimmedName,
+          hide_author: hideAuthor,
           prompt_type: promptType,
           body: trimmedBody,
           sticker,
@@ -130,7 +133,9 @@ export function ClipLockModal({
 
             <div className="my-5">
               <Padlock
-                senderName={senderName.trim() || "you"}
+                senderName={
+                  hideAuthor ? "Anonymous" : senderName.trim() || "you"
+                }
                 promptType={promptType}
                 sticker={sticker}
                 size="lg"
@@ -172,7 +177,11 @@ export function ClipLockModal({
             {/* Live padlock preview */}
             <div className="flex justify-center rounded-2xl border border-white/8 bg-[#040710]/70 py-3">
               <Padlock
-                senderName={senderName.trim() || "your name"}
+                senderName={
+                  hideAuthor
+                    ? "Anonymous"
+                    : senderName.trim() || "your name"
+                }
                 promptType={promptType}
                 sticker={sticker}
                 size="md"
@@ -216,6 +225,26 @@ export function ClipLockModal({
                 placeholder="e.g. Kabir"
                 className="w-full rounded-xl border border-white/12 bg-[#040812]/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#e8c67c]/60 focus:outline-none focus:ring-1 focus:ring-[#e8c67c]/40"
               />
+
+              {/* Sender-controlled name privacy toggle */}
+              <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-[#040812]/60 px-3 py-2.5 transition hover:border-white/20">
+                <input
+                  type="checkbox"
+                  checked={hideAuthor}
+                  onChange={(e) => setHideAuthor(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/25 bg-[#0a1020] accent-[#d8ab57]"
+                />
+                <div className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-200">
+                    <EyeOff className="h-3.5 w-3.5 text-[#e8c67c]/85" />
+                    Hide my name from other visitors
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">
+                    Only the rail owner will see your name. They can&apos;t
+                    change this.
+                  </span>
+                </div>
+              </label>
             </div>
 
             {/* Prompt picker */}

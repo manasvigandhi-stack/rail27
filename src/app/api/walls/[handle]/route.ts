@@ -42,8 +42,8 @@ export async function GET(
     const canExposePublishedBody = owner.is_public && unlocked;
 
     const columns = canExposePublishedBody
-      ? "id, sender_name, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
-      : "id, sender_name, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
+      ? "id, sender_name, hide_author, prompt_type, body, sticker, position_x, position_y, rotation, is_published, created_at"
+      : "id, sender_name, hide_author, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at";
 
     const { data: rawNotes, error: notesError } = await supabase
       .from("notes")
@@ -62,9 +62,12 @@ export async function GET(
     const notes = (rawNotes ?? []).map((n) => {
       const record = n as unknown as Record<string, unknown>;
       const isPub = Boolean(record.is_published);
+      const hideAuthor = Boolean(record.hide_author);
+      // Server-side sender privacy: strip real sender_name on public API when hide_author is true
       const base = {
         id: String(record.id),
-        sender_name: String(record.sender_name),
+        sender_name: hideAuthor ? "Anonymous" : String(record.sender_name),
+        hide_author: hideAuthor,
         prompt_type: record.prompt_type as "memory" | "wish" | "note",
         sticker: (record.sticker as string | null) ?? null,
         position_x: Number(record.position_x),

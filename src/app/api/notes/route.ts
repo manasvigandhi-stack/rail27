@@ -21,8 +21,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const { handle, sender_name, prompt_type, body, sticker, website } =
-      parsed.data;
+    const {
+      handle,
+      sender_name,
+      prompt_type,
+      body,
+      sticker,
+      hide_author,
+      website,
+    } = parsed.data;
+    const hideAuthor = Boolean(hide_author);
 
     // Honeypot check: silently succeed for bots without storing anything
     if (website && website.trim().length > 0) {
@@ -31,7 +39,8 @@ export async function POST(request: Request) {
           ok: true,
           note: {
             id: "sealed",
-            sender_name,
+            sender_name: hideAuthor ? "Anonymous" : sender_name,
+            hide_author: hideAuthor,
             prompt_type,
             sticker: sticker ?? null,
             position_x: 50,
@@ -117,6 +126,7 @@ export async function POST(request: Request) {
       .insert({
         wall_owner_id: owner.id,
         sender_name,
+        hide_author: hideAuthor,
         prompt_type,
         body,
         sticker: sticker ?? null,
@@ -126,7 +136,7 @@ export async function POST(request: Request) {
         is_published: false,
       })
       .select(
-        "id, sender_name, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at"
+        "id, sender_name, hide_author, prompt_type, sticker, position_x, position_y, rotation, is_published, created_at"
       )
       .single();
 
@@ -143,7 +153,12 @@ export async function POST(request: Request) {
       wall_handle: owner.handle,
     });
 
-    return NextResponse.json({ ok: true, note: inserted }, { status: 201 });
+    // Never echo back the real sender_name on public POST responses when hidden
+    const publicNote = inserted.hide_author
+      ? { ...inserted, sender_name: "Anonymous", hide_author: true }
+      : { ...inserted, hide_author: false };
+
+    return NextResponse.json({ ok: true, note: publicNote }, { status: 201 });
   } catch (err) {
     if (process.env.NODE_ENV !== "production") {
       console.error(
